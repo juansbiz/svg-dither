@@ -20,10 +20,10 @@ export interface Options {
 const round = (n: number) => +n.toFixed(4);
 
 /**
- * Light and pattern both start at a quarter instead of at zero. WebKit rounds dark values so
- * coarsely (8, 12 and 16 of 255 all become 13) that the faintest dots would get lost there.
+ * Light and pattern both start at 96 of 255 instead of at zero. WebKit rounds dark values so
+ * coarsely (8, 12 and 16 all become 13) that the faintest dots would get lost there.
  */
-const FLOOR = 64 / 255;
+const FLOOR = 96 / 255;
 const lift = (value: number) => FLOOR + (1 - FLOOR) * value;
 const channel = (value: number) => Math.round(lift(value) * 255);
 
@@ -90,7 +90,7 @@ export function dither(svg: string, options: Options = {}): string {
   //    alpha = gain * light - step * (pattern + i), so black stays empty and white is filled.
   //    `gain` makes the edge of a dot as steep as `soft` asks for.
   const n = colors.length;
-  const gain = pattern === 'dot' ? 1 + (n * size * Math.SQRT1_2) / soft : 1 + 32 * n;
+  const gain = pattern === 'dot' ? 1 + (n * size * Math.SQRT1_2) / soft : 1 + 64 * n;
   const step = (gain - 1) / n;
   const compare = colors.map((color, i) => {
     const [red, green, blue] = rgb(color);
