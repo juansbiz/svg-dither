@@ -1,0 +1,28 @@
+{
+  "name": "svg-dither",
+  "version": "0.1.0",
+  "description": "Turns any SVG into moving dots. The result is a plain SVG, no canvas and no script.",
+  "keywords": ["svg", "dither", "halftone", "bayer", "readme", "animation"],
+  "license": "MIT",
+  "author": "Juan (https://github.com/juansbiz)",
+  "repository": { "type": "git", "url": "git+https://github.com/juansbiz/svg-dither.git" },
+  "type": "module",
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": { "svg-dither": "dist/cli.js" },
+  "files": ["dist"],
+  "sideEffects": false,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "types": "tsc",
+    "test": "node --test",
+    "pictures": "node examples/draw.ts",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

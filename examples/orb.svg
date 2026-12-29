@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+  <!-- A ball, and a light that goes around it -->
+  <radialGradient id="lit" cx=".5" cy=".5" r=".72" fx=".3" fy=".26">
+    <stop stop-color="#fff"/><stop offset=".3" stop-color="#b3b3b3"/><stop offset=".68" stop-color="#333"/><stop offset="1" stop-color="#0d0d0d"/>
+    <animateTransform attributeName="gradientTransform" type="rotate" values="0 .5 .5;360 .5 .5" dur="12s" repeatCount="indefinite"/>
+  </radialGradient>
+  <circle cx="180" cy="180" r="160" fill="url(#lit)"/>
+</svg>
