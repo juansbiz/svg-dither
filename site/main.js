@@ -205,8 +205,8 @@ function explain() {
   const cell = 24;
   const pane = (/** @type {string} */ id, /** @type {string} */ alt, /** @type {string} */ svg) => $(id).replaceChildren(make('img', { alt, src: url(svg) }));
   pane('light', 'A gray ball with a light that goes around it', orb);
-  pane('pattern', 'A grid of cells, each dark in the middle and bright in its corners', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><radialGradient id="d"><stop/><stop offset="1" stop-color="#fff"/></radialGradient><pattern id="p" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse"><circle cx="${cell / 2}" cy="${cell / 2}" r="${cell * Math.SQRT1_2}" fill="url(#d)"/></pattern><rect width="360" height="360" fill="url(#p)"/></svg>`);
-  pane('result', 'The same ball in dots', dither(orb, { size: cell, soft: 1, colors: ['#f2ff00'] }));
+  pane('pattern', 'A grid of cells over the ball, each dark in the middle and bright in its corners', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><radialGradient id="d"><stop/><stop offset="1" stop-color="#fff"/></radialGradient><pattern id="p" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse"><circle cx="${cell / 2}" cy="${cell / 2}" r="${cell * Math.SQRT1_2}" fill="url(#d)"/></pattern><circle cx="180" cy="180" r="160" fill="url(#p)"/></svg>`);
+  pane('result', 'The same ball in dots', dither(orb, { size: cell, soft: 1, colors: [light.matches ? '#101010' : '#f2ff00'] }));
 }
 
 write();

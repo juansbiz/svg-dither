@@ -23,15 +23,15 @@ for (const engine of [chromium, firefox, webkit]) {
     });
     after(() => browser?.close());
 
-    async function show(svg: string, options: Options) {
+    async function show(svg: string, options: Options, css = '') {
       const source = Buffer.from(dither(svg, options)).toString('base64');
-      await page.setContent(`<body style="margin:0;background:#000"><img style="display:block" src="data:image/svg+xml;base64,${source}">`);
+      await page.setContent(`<body style="margin:0;background:#000"><img style="display:block;${css}" src="data:image/svg+xml;base64,${source}">`);
       await page.evaluate(() => document.images[0].decode());
     }
 
     /** The average red, green and blue of the result on black, each 0 to 1. */
-    async function paint(svg: string, options: Options) {
-      await show(svg, options);
+    async function paint(svg: string, options: Options, css?: string) {
+      await show(svg, options, css);
       const png = (await page.screenshot()).toString('base64');
       return page.evaluate(async (source) => {
         const image = new Image();
@@ -52,6 +52,14 @@ for (const engine of [chromium, firefox, webkit]) {
         near((await paint(flat('#000'), { colors: ['#fff'], pattern }))[0], 0, 0.002);
         near((await paint(flat('#fff'), { colors: ['#fff'], pattern }))[0], 1, 0.002);
       }
+    });
+
+    test('no dots light up at the edge when the size is no whole number of pixels', async () => {
+      // Clear in the middle and black around it, like a cut out photo.
+      const photo = flat('none').replace('/></svg>', '/><circle cx="96" cy="96" r="60" fill="#000" style="mix-blend-mode:multiply"/></svg>');
+      for (const width of [120.6, 133.3, 151.5, 177.7])
+        for (const place of ['', 'margin-left:.4px', 'margin-left:-20px'])
+          near((await paint(photo, { colors: ['#fff'], size: 6 }, `width:${width}px;height:auto;${place}`))[0], 0, 0.00002);
     });
 
     test('bayer turns on as many squares of 16 as the picture is bright', async () => {
