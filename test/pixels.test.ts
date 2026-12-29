@@ -55,18 +55,19 @@ for (const engine of [chromium, firefox, webkit]) {
     });
 
     test('bayer turns on as many squares of 16 as the picture is bright', async () => {
-      for (const squares of [1, 4, 8, 13])
+      for (let squares = 1; squares < 16; squares++)
         near((await paint(flat(gray(squares / 16)), { colors: ['#fff'], pattern: 'bayer', size: 4 }))[0], squares / 16, 0.005);
     });
 
+    // Sharp edges here, so that the area is the one from the textbook.
     test('a dot reaches half way to the corner in half the light', async () => {
       // Its radius is half of size * sqrt(1/2), so it covers pi / 8 of its cell.
-      near((await paint(flat(gray(0.5)), { colors: ['#fff'], size: 12 }))[0], Math.PI / 8);
+      near((await paint(flat(gray(0.5)), { colors: ['#fff'], size: 12, soft: 0.2 }))[0], Math.PI / 8);
     });
 
     test('colors share the light between them', async () => {
       // At three quarters of the light, red has filled its half and green is half way through its own.
-      const [red, green] = await paint(flat(gray(0.75)), { colors: ['#f00', '#0f0'], size: 12 });
+      const [red, green] = await paint(flat(gray(0.75)), { colors: ['#f00', '#0f0'], size: 12, soft: 0.2 });
       near(green, Math.PI / 8);
       near(red, 1 - Math.PI / 8);
     });

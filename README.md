@@ -47,12 +47,13 @@ Dithering asks one question for every pixel: is the picture brighter here than t
 
 1. **The light.** A first color matrix writes the brightness of the picture into the red channel.
 2. **The pattern.** A small tile is repeated over it with `mix-blend-mode: screen`. It only has green, so both survive in one image. Its green says how much light a spot needs. In a round dot that is nothing in the middle and everything in the corners, so the dot grows with the light.
-3. **The question.** One more matrix per color computes `alpha = gain × (red − green)`. Above zero the pixel turns on. `gain` is chosen so that this step is as wide as `soft`.
+3. **The question.** One more matrix per color computes `alpha = gain × (red − green)`. Where that is above zero, the pixel turns on. `gain` is chosen so that this step is as wide as `soft`.
 
 The browser answers it again for every frame, so an animated picture needs nothing extra. All of it is in [`src/index.ts`](src/index.ts).
 
 ## Good to know
 
+- WebKit rounds dark values so coarsely that the faintest dots got lost. Light and pattern therefore start at a quarter instead of at zero. The tests caught that.
 - Safari paints SVG filters at one pixel per point, so dots look a little coarser on an iPhone than in Chrome.
 - Large animated pictures cost work, because the browser filters every frame. For a banner that is fine. For a full screen, try it on a phone first.
 - Give your picture a `prefers-reduced-motion` rule. It keeps working in the result.

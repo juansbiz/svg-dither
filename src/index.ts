@@ -17,7 +17,15 @@ export interface Options {
   id?: string;
 }
 
-const round = (n: number) => +n.toFixed(3);
+const round = (n: number) => +n.toFixed(4);
+
+/**
+ * Light and pattern both start at a quarter instead of at zero. WebKit rounds dark values so
+ * coarsely (8, 12 and 16 of 255 all become 13) that the faintest dots would get lost there.
+ */
+const FLOOR = 64 / 255;
+const lift = (value: number) => FLOOR + (1 - FLOOR) * value;
+const channel = (value: number) => Math.round(lift(value) * 255);
 
 /** The order in which the squares of a 4x4 cell turn on (Bayer, 1973). */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -26,15 +34,16 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function tile(pattern: 'dot' | 'bayer', size: number, id: string) {
   const open = (side: number) => `<pattern id="${id}-tile" width="${side}" height="${side}" patternUnits="userSpaceOnUse">`;
   if (pattern === 'bayer') {
-    const squares = BAYER.map((order, i) => {
-      const green = Math.round(((order + 0.5) / 16) * 255);
-      return `<rect x="${round((i % 4) * size)}" y="${round(Math.floor(i / 4) * size)}" width="${size}" height="${size}" fill="rgb(0,${green},0)"/>`;
-    });
+    const squares = BAYER.map(
+      (order, i) =>
+        `<rect x="${round((i % 4) * size)}" y="${round(Math.floor(i / 4) * size)}" width="${size}" height="${size}"` +
+        ` fill="rgb(0,${channel((order + 0.5) / 16)},0)"/>`
+    );
     return `${open(size * 4)}<g shape-rendering="crispEdges">${squares.join('')}</g></pattern>`;
   }
   const middle = round(size / 2);
   return (
-    `<radialGradient id="${id}-dot"><stop/><stop offset="1" stop-color="#0f0"/></radialGradient>` +
+    `<radialGradient id="${id}-dot"><stop stop-color="rgb(0,${channel(0)},0)"/><stop offset="1" stop-color="#0f0"/></radialGradient>` +
     `${open(size)}<rect width="${size}" height="${size}" fill="#0f0"/>` +
     `<circle cx="${middle}" cy="${middle}" r="${round(size * Math.SQRT1_2)}" fill="url(#${id}-dot)"/></pattern>`
   );
@@ -73,17 +82,20 @@ export function dither(svg: string, options: Options = {}): string {
     `<filter id="${id}${name}" filterUnits="userSpaceOnUse" ${area} color-interpolation-filters="sRGB">${body}</filter>`;
 
   // 1. The picture becomes light: brightness goes into red, green stays free for the pattern.
-  const [r, g, b, more] = invert ? [-0.2126, -0.7152, -0.0722, 1] : [0.2126, 0.7152, 0.0722, 0];
-  const toLight = `<feColorMatrix values="${r} ${g} ${b} 0 ${more} 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/>`;
+  const sign = (invert ? -1 : 1) * (1 - FLOOR);
+  const [r, g, b] = [0.2126, 0.7152, 0.0722].map((weight) => round(sign * weight));
+  const toLight = `<feColorMatrix values="${r} ${g} ${b} 0 ${round(lift(invert ? 1 : 0))} 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/>`;
 
   // 2. One comparison per color: opaque where the light is above what the pattern asks for.
-  //    `gain` makes that step as steep as the edge of a dot should be.
+  //    alpha = gain * light - step * (pattern + i), so black stays empty and white is filled.
+  //    `gain` makes the edge of a dot as steep as `soft` asks for.
   const n = colors.length;
   const gain = pattern === 'dot' ? 1 + (n * size * Math.SQRT1_2) / soft : 1 + 32 * n;
   const step = (gain - 1) / n;
   const compare = colors.map((color, i) => {
     const [red, green, blue] = rgb(color);
-    const alpha = `${round(gain)} ${round(-step)} 0 0 ${round(-step * i)}`;
+    const start = (-FLOOR * (gain - step)) / (1 - FLOOR) - step * i;
+    const alpha = `${round(gain / (1 - FLOOR))} ${round(-step / (1 - FLOOR))} 0 0 ${round(start)}`;
     return `<feColorMatrix in="SourceGraphic" result="t${i}" values="0 0 0 0 ${red} 0 0 0 0 ${green} 0 0 0 0 ${blue} ${alpha}"/>`;
   });
   const stack = colors.map((_, i) => `<feMergeNode in="t${i}"/>`).join('');
@@ -92,7 +104,7 @@ export function dither(svg: string, options: Options = {}): string {
     `<svg xmlns="http://www.w3.org/2000/svg" ${attributes}viewBox="${x} ${y} ${width} ${height}">`,
     `<defs>${tile(pattern, size, id)}${filter('-light', toLight)}${filter('', `${compare.join('')}<feMerge>${stack}</feMerge>`)}</defs>`,
     background ? `<rect ${area} fill="${background}"/>` : '',
-    `<g filter="url(#${id})"><rect ${area}/><g filter="url(#${id}-light)">${picture}</g>`,
+    `<g filter="url(#${id})"><rect ${area} fill="rgb(${channel(0)},0,0)"/><g filter="url(#${id}-light)">${picture}</g>`,
     `<rect ${area} fill="url(#${id}-tile)" style="mix-blend-mode:screen"/></g></svg>\n`
   ].join('');
 }
