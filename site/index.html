@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>svg-dither: any SVG, in dots</title>
+<meta name="description" content="Turns any SVG into moving dots. The result is a plain SVG, no canvas and no script.">
+<meta name="color-scheme" content="dark light">
+<link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+  <a class="name" href="#top">svg-dither</a>
+  <nav><a href="https://github.com/juansbiz/svg-dither">GitHub</a></nav>
+</header>
+
+<main id="top">
+  <div class="stage" id="stage"><img alt="Liquid folds of light, drawn in moving dots" src="../pictures/liquid-dark.svg"></div>
+
+  <section class="play">
+    <div class="say">
+      <h1>Any SVG, in <em>dots.</em></h1>
+      <p>One function. What you get back is a plain SVG that keeps moving, even in a GitHub README.</p>
+    </div>
+
+    <div class="try">
+      <p class="hint" id="hint">Drag a number. Press a word.</p>
+      <pre id="code" aria-label="The call that draws the picture above. Its values can be changed."></pre>
+      <div class="take">
+        <button class="main" id="copy-code">Copy code</button>
+        <button id="copy-svg">Copy SVG</button>
+        <button id="open">Use your own SVG</button>
+        <input id="file" type="file" accept=".svg,image/svg+xml" hidden>
+      </div>
+      <p class="note" id="note" role="status"></p>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><div class="pane" id="light"></div><h3>Take the light</h3><p>A filter turns the picture into bright and dark.</p></li>
+      <li><div class="pane" id="pattern"></div><h3>Lay a pattern over it</h3><p>Easy to beat in the middle of a cell, hard in its corners.</p></li>
+      <li><div class="pane" id="result"></div><h3>Keep what is brighter</h3><p>Where the light wins, there is a dot. More light, bigger dot.</p></li>
+    </ol>
+    <p class="more">The browser asks again for every frame, so whatever moves in the picture keeps moving. There is no script in the result. <a href="https://github.com/juansbiz/svg-dither#how-it-works">Read how the filter does it</a></p>
+  </section>
+</main>
+
+<footer><p>MIT license. Made by <a href="https://github.com/juansbiz">Juan</a>.</p></footer>
+</body>
+</html>

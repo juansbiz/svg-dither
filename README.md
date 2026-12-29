@@ -26,10 +26,10 @@ It takes the SVG as text and returns a new SVG as text, in Node or in the browse
 | Option | Default | |
 |---|---|---|
 | `colors` | `['#f2ff00']` | Hex colors, from the faintest tone to the strongest |
-| `size` | `6` | How far apart the dots are |
+| `size` | 100 along the longer side | How far apart the dots are, in the units of the picture |
 | `pattern` | `'dot'` | `'dot'` for round dots that grow, `'bayer'` for the square pattern of old screens |
 | `invert` | `false` | Draw the dark parts instead of the bright ones, for light backgrounds |
-| `soft` | `0.8` | How wide the edge of a round dot is |
+| `soft` | a tenth of `size` | How wide the edge of a round dot is |
 | `background` | none | A color behind the dots |
 | `id` | `'dither'` | Start of every id in the result. Change it when two results stand in one HTML page |
 

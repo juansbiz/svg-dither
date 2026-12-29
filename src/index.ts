@@ -3,13 +3,16 @@ import { readSvg } from './read.ts';
 export interface Options {
   /** Hex colors, from the faintest tone to the strongest. */
   colors?: string[];
-  /** How far apart the dots are, in the units of the picture. With `bayer`, the size of one square. */
+  /**
+   * How far apart the dots are, in the units of the picture. With `bayer`, the size of one square.
+   * Left out, 100 of them fit along the longer side.
+   */
   size?: number;
   /** Round dots that grow with the light, or the square 4x4 pattern of old screens. */
   pattern?: 'dot' | 'bayer';
   /** Draw where the picture is dark instead of where it is bright. For light backgrounds. */
   invert?: boolean;
-  /** How wide the edge of a dot is, in the units of the picture. */
+  /** How wide the edge of a round dot is, in the units of the picture. Left out, a tenth of `size`. */
   soft?: number;
   /** A hex color behind the dots. Left out, the background stays transparent. */
   background?: string;
@@ -67,15 +70,18 @@ const positive = (name: string, value: number) => {
  * pattern while it paints. So whatever moves in the picture still moves, and the dots follow.
  */
 export function dither(svg: string, options: Options = {}): string {
-  const { colors = ['#f2ff00'], size = 6, pattern = 'dot', invert = false, soft = 0.8, background, id = 'dither' } = options;
-  positive('size', size);
-  positive('soft', soft);
+  const { colors = ['#f2ff00'], pattern = 'dot', invert = false, background, id = 'dither' } = options;
   if (colors.length === 0) throw new Error('"colors" needs at least one color');
   if (pattern !== 'dot' && pattern !== 'bayer') throw new Error(`"pattern" is "dot" or "bayer", not "${pattern}"`);
   if (!/^[a-z][\w-]*$/i.test(id)) throw new Error(`"id" has to start with a letter, then letters, digits, - and _, not "${id}"`);
   if (background) rgb(background);
 
   const { x, y, width, height, picture, attributes } = readSvg(svg);
+  const { size = Math.max(width, height) / 100 } = options;
+  const { soft = size / 10 } = options;
+  positive('size', size);
+  positive('soft', soft);
+
   // Everything reaches one dot past the picture. Safari leaves a hairline at the border otherwise.
   const area = `x="${round(x - size)}" y="${round(y - size)}" width="${round(width + 2 * size)}" height="${round(height + 2 * size)}"`;
   const filter = (name: string, body: string) =>

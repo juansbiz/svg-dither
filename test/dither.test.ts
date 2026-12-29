@@ -32,6 +32,12 @@ test('reads files the way drawing programs write them', () => {
   assert.doesNotMatch(result, /DOCTYPE|by a program/);
 });
 
+test('a small icon gets as many dots as a large banner', () => {
+  const cell = (svg: string) => Number(/<pattern [^>]*width="([\d.]+)"/.exec(dither(svg))?.[1]);
+  assert.equal(cell('<svg viewBox="0 0 24 12"/>'), 0.24);
+  assert.equal(cell('<svg viewBox="0 0 900 1200"/>'), 12);
+});
+
 test('two results can stand in one page', () => {
   const ids = (svg: string) => [...svg.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
   const both = [...ids(dither(square, { id: 'a' })), ...ids(dither(square, { id: 'b' }))];

@@ -7,10 +7,10 @@ const HELP = `svg-dither <picture.svg> [options]
 
   -o, --out <file>       where to write it (default: standard output)
   -c, --colors <list>    hex colors, faintest first (default: "#f2ff00")
-  -s, --size <number>    how far apart the dots are (default: 6)
+  -s, --size <number>    how far apart the dots are (default: 100 along the longer side)
   -p, --pattern <name>   dot or bayer (default: dot)
   -i, --invert           draw the dark parts, for light backgrounds
-      --soft <number>    how wide the edge of a dot is (default: 0.8)
+      --soft <number>    how wide the edge of a dot is (default: a tenth of the size)
       --background <hex> a color behind the dots
       --id <name>        start of every id in the result
 
