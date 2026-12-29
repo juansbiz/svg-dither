@@ -33,7 +33,7 @@ try {
     }
   });
   if (values.help || positionals.length !== 1) {
-    process.stdout.write(HELP);
+    process[values.help ? 'stdout' : 'stderr'].write(HELP);
     process.exit(values.help ? 0 : 1);
   }
   const result = dither(readFileSync(positionals[0] === '-' ? 0 : positionals[0], 'utf8'), {

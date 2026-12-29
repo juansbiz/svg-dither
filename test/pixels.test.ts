@@ -78,6 +78,22 @@ for (const engine of [chromium, firefox, webkit]) {
       near((await paint(flat('none'), { colors: ['#fff'], invert: true }))[0], 0, 0.002);
     });
 
+    test('styles inside the picture leave the dots alone', async () => {
+      const style = '<style>rect,circle{fill:#fff;stroke:#fff;opacity:.5}stop{stop-color:#fff}</style>';
+      const styled = flat('#000').replace('<rect', `${style}<rect style="fill:#808080;stroke:none;opacity:1"`);
+      for (const pattern of ['dot', 'bayer'] as const) {
+        const options: Options = { colors: ['#fff'], pattern, size: 12, soft: 0.2 };
+        near((await paint(styled, options))[0], pattern === 'dot' ? Math.PI / 8 : 0.5);
+      }
+    });
+
+    test('a background fills what the dots leave free, also when the picture starts elsewhere', async () => {
+      const moved = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIDE}" height="${SIDE}" viewBox="-96 40 ${SIDE} ${SIDE}"><rect x="-96" y="40" width="${SIDE}" height="${SIDE}" fill="${gray(0.5)}"/></svg>`;
+      const [red, green] = await paint(moved, { colors: ['#f00'], background: '#0f0', pattern: 'bayer', size: 4 });
+      near(red, 0.5, 0.005);
+      near(green, 0.5, 0.005);
+    });
+
     test('what moves keeps moving inside an <img>', async () => {
       const moving = flat('#fff').replace('/></svg>', `><animate attributeName="x" values="0;${SIDE}" dur="2s" repeatCount="indefinite"/></rect></svg>`);
       await show(moving, { colors: ['#fff'] });

@@ -19,6 +19,7 @@ test('takes over the size of the picture', () => {
   assert.doesNotMatch(root(square), /width=/);
   assert.match(root('<svg width="40px" height="20"/>'), /width="40" height="20" viewBox="0 0 40 20"/);
   assert.match(root('<svg width="100%" viewBox="-5,-5 10 10"/>'), /viewBox="-5 -5 10 10"/);
+  assert.match(root('<svg width="200" height="50" viewBox="0 0 9 9" preserveAspectRatio="none"/>'), /preserveAspectRatio="none"/);
 });
 
 test('reads files the way drawing programs write them', () => {
@@ -30,6 +31,7 @@ test('reads files the way drawing programs write them', () => {
   const result = dither(file);
   assert.match(result, /font-family="&quot;Inter&quot;" fill="red"/);
   assert.doesNotMatch(result, /DOCTYPE|by a program/);
+  assert.ok(dither('<!DOCTYPE svg [<!-- nothing -->]><svg viewBox="0 0 8 8"></svg><!-- the end -->'));
 });
 
 test('a small icon gets as many dots as a large banner', () => {
@@ -38,15 +40,19 @@ test('a small icon gets as many dots as a large banner', () => {
   assert.equal(cell('<svg viewBox="0 0 900 1200"/>'), 12);
 });
 
-test('two results can stand in one page', () => {
+test('the ids it adds can be told apart', () => {
   const ids = (svg: string) => [...svg.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
   const both = [...ids(dither(square, { id: 'a' })), ...ids(dither(square, { id: 'b' }))];
   assert.equal(new Set(both).size, both.length);
+  assert.throws(() => dither(dither(square)), /already has the id "dither"/);
+  assert.ok(dither(dither(square), { id: 'twice' }));
 });
 
 test('says what is wrong', () => {
   assert.throws(() => dither('<p>hello</p>'), /not an SVG/);
   assert.throws(() => dither('<svg><path/></svg>'), /viewBox/);
+  assert.throws(() => dither('<svg viewBox="0 0 9 9"><path/>'), /not complete/);
+  assert.throws(() => dither('<svg viewBox="0 0 9 9"/></g></svg><script>alert(1)</script>'), /not complete/);
   assert.throws(() => dither('<svg viewBox="0 0 0 10"/>'), /viewBox/);
   assert.throws(() => dither(square, { colors: ['yellow'] }), /#rrggbb/);
   assert.throws(() => dither(square, { colors: [] }), /at least one/);
@@ -61,6 +67,7 @@ test('the command line gives the same result', () => {
     spawnSync(process.execPath, [fileURLToPath(new URL('../src/cli.ts', import.meta.url)), ...args], { input: square, encoding: 'utf8' });
   const { stdout } = cli('-', '-c', '#f00, #0f0', '-s', '4', '--invert');
   assert.equal(stdout, dither(square, { colors: ['#f00', '#0f0'], size: 4, invert: true }));
+  assert.equal(cli().stdout, '');
   const wrong = cli('-', '-s', 'big');
   assert.equal(wrong.status, 1);
   assert.equal(wrong.stderr, 'svg-dither: "size" has to be a number above 0, not NaN\n');

@@ -16,7 +16,7 @@ export interface Options {
   soft?: number;
   /** A hex color behind the dots. Left out, the background stays transparent. */
   background?: string;
-  /** Start of every id in the result. Change it when two results stand in one HTML page. */
+  /** Start of the ids this adds. Change it when two results stand in one HTML page. */
   id?: string;
 }
 
@@ -30,6 +30,9 @@ const FLOOR = 96 / 255;
 const lift = (value: number) => FLOOR + (1 - FLOOR) * value;
 const channel = (value: number) => Math.round(lift(value) * 255);
 
+/** Written as a style, because a `rect { fill: red }` inside the picture would win over an attribute. */
+const paint = (fill: string) => `style="fill:${fill};stroke:none;opacity:1"`;
+
 /** The order in which the squares of a 4x4 cell turn on (Bayer, 1973). */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
@@ -40,15 +43,15 @@ function tile(pattern: 'dot' | 'bayer', size: number, id: string) {
     const squares = BAYER.map(
       (order, i) =>
         `<rect x="${round((i % 4) * size)}" y="${round(Math.floor(i / 4) * size)}" width="${size}" height="${size}"` +
-        ` fill="rgb(0,${channel((order + 0.5) / 16)},0)"/>`
+        ` ${paint(`rgb(0,${channel((order + 0.5) / 16)},0)`)}/>`
     );
     return `${open(size * 4)}<g shape-rendering="crispEdges">${squares.join('')}</g></pattern>`;
   }
   const middle = round(size / 2);
   return (
-    `<radialGradient id="${id}-dot"><stop stop-color="rgb(0,${channel(0)},0)"/><stop offset="1" stop-color="#0f0"/></radialGradient>` +
-    `${open(size)}<rect width="${size}" height="${size}" fill="#0f0"/>` +
-    `<circle cx="${middle}" cy="${middle}" r="${round(size * Math.SQRT1_2)}" fill="url(#${id}-dot)"/></pattern>`
+    `<radialGradient id="${id}-dot"><stop style="stop-color:rgb(0,${channel(0)},0)"/><stop offset="1" style="stop-color:#0f0"/></radialGradient>` +
+    `${open(size)}<rect width="${size}" height="${size}" ${paint('#0f0')}/>` +
+    `<circle cx="${middle}" cy="${middle}" r="${round(size * Math.SQRT1_2)}" ${paint(`url(#${id}-dot)`)}/></pattern>`
   );
 }
 
@@ -77,6 +80,8 @@ export function dither(svg: string, options: Options = {}): string {
   if (background) rgb(background);
 
   const { x, y, width, height, picture, attributes } = readSvg(svg);
+  if (new RegExp(`\\sid\\s*=\\s*["']${id}(-light|-tile|-dot)?["']`).test(picture))
+    throw new Error(`The picture already has the id "${id}". Choose another one with the option "id"`);
   const { size = Math.max(width, height) / 100 } = options;
   const { soft = size / 10 } = options;
   positive('size', size);
@@ -109,8 +114,8 @@ export function dither(svg: string, options: Options = {}): string {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" ${attributes}viewBox="${x} ${y} ${width} ${height}">`,
     `<defs>${tile(pattern, size, id)}${filter('-light', toLight)}${filter('', `${compare.join('')}<feMerge>${stack}</feMerge>`)}</defs>`,
-    background ? `<rect ${area} fill="${background}"/>` : '',
-    `<g filter="url(#${id})"><rect ${area} fill="rgb(${channel(0)},0,0)"/><g filter="url(#${id}-light)">${picture}</g>`,
-    `<rect ${area} fill="url(#${id}-tile)" style="mix-blend-mode:screen"/></g></svg>\n`
+    background ? `<rect ${area} ${paint(background)}/>` : '',
+    `<g filter="url(#${id})"><rect ${area} ${paint(`rgb(${channel(0)},0,0)`)}/><g filter="url(#${id}-light)">${picture}</g>`,
+    `<g style="mix-blend-mode:screen"><rect ${area} ${paint(`url(#${id}-tile)`)}/></g></g></svg>\n`
   ].join('');
 }
