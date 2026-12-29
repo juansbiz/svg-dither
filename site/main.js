@@ -1,8 +1,8 @@
 // @ts-check
-import { dither } from '../dist/index.js';
+import { dither } from './dist/index.js';
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
-const load = (/** @type {string} */ name) => fetch(`../examples/${name}.svg`).then((answer) => answer.text());
+const load = (/** @type {string} */ name) => fetch(`examples/${name}.svg`).then((answer) => answer.text());
 
 const [liquid, orb] = await Promise.all([load('liquid'), load('orb')]);
 /** @type {Record<string, string>} */
@@ -174,7 +174,7 @@ async function copy(/** @type {string} */ text, /** @type {string} */ done) {
   }
 }
 
-$('copy-code').onclick = () => copy(`import { dither } from 'svg-dither';\n\nconst dots = ${code()};\n`, 'Copied. Paste it after npm install svg-dither.');
+$('copy-code').onclick = () => copy(`import { dither } from 'svg-dither';\n\nconst dots = ${code()};\n`, 'Copied. The README on GitHub says how to install it.');
 $('copy-svg').onclick = () => copy(dither(pictures[state.picture], options()), 'Copied. Save it as an .svg file.');
 
 async function take(/** @type {File | undefined} */ file) {

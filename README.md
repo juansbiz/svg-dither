@@ -5,14 +5,24 @@
 
 # svg-dither
 
+**[Play with it](https://juansbiz.github.io/svg-dither/)**
+
 Turns any SVG into dots. What moves in the picture keeps moving, and the dots follow.
 
 The picture above is a 3 KB SVG in an `<img>`. There is no canvas, no script and no video in it, which is why it also runs in a GitHub README.
 
 ## Use it
 
+On the command line, without installing anything:
+
 ```sh
-npx svg-dither picture.svg -o dots.svg
+npx https://github.com/juansbiz/svg-dither/releases/latest/download/svg-dither.tgz picture.svg -o dots.svg
+```
+
+In a project:
+
+```sh
+npm install https://github.com/juansbiz/svg-dither/releases/latest/download/svg-dither.tgz
 ```
 
 ```ts

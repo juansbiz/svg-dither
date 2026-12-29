@@ -29,14 +29,56 @@ jobs:
         run: npm run pictures && git diff --exit-code
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
-      - run: npm run build
-      - name: The built package works on its own
+      - run: npm run site
+      - name: The packed package works on its own
         run: |
-          npm pack
+          mv "$(npm pack --ignore-scripts --silent)" svg-dither.tgz
           mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
-          npm init -y > /dev/null && npm install "$GITHUB_WORKSPACE"/svg-dither-*.tgz
+          npm init -y > /dev/null && npm install "$GITHUB_WORKSPACE/svg-dither.tgz"
           npx svg-dither "$GITHUB_WORKSPACE/examples/orb.svg" -s 8 -c "#8a8f98" | cmp - "$GITHUB_WORKSPACE/pictures/orb-dot.svg"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist
-          path: dist
+          name: package
+          path: svg-dither.tgz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: _site
+
+  # The demo page follows main.
+  site:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: _site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # A tag like v0.1.0 becomes a release with the package in it.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - run: gh release create "$GITHUB_REF_NAME" svg-dither.tgz --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
