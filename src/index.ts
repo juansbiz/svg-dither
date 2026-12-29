@@ -87,8 +87,10 @@ export function dither(svg: string, options: Options = {}): string {
   positive('size', size);
   positive('soft', soft);
 
-  // Everything reaches one dot past the picture. Safari leaves a hairline at the border otherwise.
-  const area = `x="${round(x - size)}" y="${round(y - size)}" width="${round(width + 2 * size)}" height="${round(height + 2 * size)}"`;
+  // Everything reaches past the picture. Safari on the iPhone paints the last pixels of a filter
+  // wrong, and with a border of one dot a line of dots lit up where the picture was empty.
+  const border = size + Math.max(width, height) / 20;
+  const area = `x="${round(x - border)}" y="${round(y - border)}" width="${round(width + 2 * border)}" height="${round(height + 2 * border)}"`;
   const filter = (name: string, body: string) =>
     `<filter id="${id}${name}" filterUnits="userSpaceOnUse" ${area} color-interpolation-filters="sRGB">${body}</filter>`;
 
